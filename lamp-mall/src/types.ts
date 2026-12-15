@@ -93,6 +93,7 @@ export type SpuStatus = 'draft' | 'pending' | 'approved' | 'rejected' | 'on_sale
 
 export interface SkuSpec {
   power: string
+  color?: string
   colorTemp: string
   size: string
   material: string

@@ -11,6 +11,7 @@ import {
   users as seedUsers,
 } from '../data/seed'
 import { friendMerchants, friendOffers, friendSpus, friendUsers } from '../data/friend-seed'
+import { friend2Merchants, friend2Offers, friend2Spus, friend2Users } from '../data/friend2-seed'
 import { friendGalleryUpdates } from '../data/friend-gallery-updates'
 import { productCopy } from '../data/product-copy'
 
@@ -30,7 +31,7 @@ export interface DB {
 const DB_KEY = 'lumina.mall.db.v1'
 export const DB_STORAGE_KEY = DB_KEY
 const LEGACY_SESSION_KEY = 'lumina.mall.session.v1'
-export const DB_VERSION = 11
+export const DB_VERSION = 12
 
 /** 三端各自独立的登录态，互不覆盖 */
 export type SessionScope = 'customer' | 'merchant' | 'admin'
@@ -141,6 +142,20 @@ export const readDB = (): DB => {
           spu.description = update.description
           spu.features = update.features
         })
+        parsed.version = DB_VERSION
+        localStorage.setItem(DB_KEY, JSON.stringify(parsed))
+        return parsed
+      }
+      if (parsed.version === 11) {
+        const merchantIds = new Set(parsed.merchants.map((m) => m.id))
+        const userIds = new Set(parsed.users.map((u) => u.id))
+        const spuIds = new Set(parsed.spus.map((s) => s.id))
+        const offerIds = new Set(parsed.offers.map((o) => o.id))
+        parsed.merchants.push(...friend2Merchants.filter((m) => !merchantIds.has(m.id)))
+        parsed.users.push(...friend2Users.filter((u) => !userIds.has(u.id)))
+        parsed.spus.push(...friend2Spus.filter((s) => !spuIds.has(s.id)))
+        parsed.offers.push(...friend2Offers.filter((o) => !offerIds.has(o.id)))
+        parsed.users = dedupeUsers(parsed.users)
         parsed.version = DB_VERSION
         localStorage.setItem(DB_KEY, JSON.stringify(parsed))
         return parsed
