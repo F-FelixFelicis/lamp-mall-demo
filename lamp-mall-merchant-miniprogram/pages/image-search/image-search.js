@@ -78,7 +78,9 @@ Page({
           const hits = []
           ;(payload.data.results || []).forEach((item, index) => {
             const match = /^SPU(\d+)_/i.exec(String(item.assetId || ''))
-            const mappedId = match ? 'spu-f' + String(Number(match[1])).padStart(2, '0') : ''
+            const mappedId = item.spuId && String(item.spuId).indexOf('spu-') === 0
+              ? String(item.spuId)
+              : (match ? 'spu-f' + String(Number(match[1])).padStart(2, '0') : '')
             let product = mappedId ? byId[mappedId] : null
             if (!product) {
               const title = String(item.title || '')

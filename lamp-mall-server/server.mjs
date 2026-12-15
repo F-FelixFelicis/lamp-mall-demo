@@ -6,6 +6,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import qrcode from 'qrcode'
 
+const ENSEMBLE_MAP = JSON.parse(fs.readFileSync(new URL('./friend2-map.json', import.meta.url), 'utf8'))
 const PORT = Number(process.env.PORT || 8000)
 const ENV_ID = process.env.CLOUDBASE_ENV || 'cloud1-d2gcyqijw756569b5'
 const SEARCH_API_BASE = (process.env.SEARCH_API_BASE || '').replace(/\/$/, '')
@@ -162,6 +163,12 @@ server.post('/api/friend-search', async (req, res) => {
     form.append('file', new Blob([Buffer.from(base64, 'base64')], { type: 'image/jpeg' }), 'query.jpg')
     const upstream = await fetch(SEARCH_API_BASE + '/api/customer/search/image?top_k=8', { method: 'POST', body: form })
     const data = await upstream.json()
+    if (data && data.data && Array.isArray(data.data.results)) {
+      data.data.results = data.data.results.map((item) => {
+        const mapped = ENSEMBLE_MAP[item.assetId]
+        return mapped ? { ...item, spuId: mapped.spuId, mallImage: mapped.image } : item
+      })
+    }
     res.status(upstream.status).json(data)
   } catch (e) {
     res.status(502).json({ code: 502, message: e.message || '图搜服务不可用', data: null })
