@@ -1,6 +1,10 @@
 const api = require('../../utils/api')
 
-const FRIEND_SEARCH_URL = 'https://defines-diagram-poll-richards.trycloudflare.com/api/friend-search'
+const FRIEND_SEARCH_URL = 'https://57ea457a9fea572f-60-176-44-243.serveousercontent.com/api/friend-search'
+const compressForSearch = (src) => new Promise((resolve) => {
+  if (!wx.compressImage) return resolve(src)
+  wx.compressImage({ src, quality: 55, compressedWidth: 320, success: (res) => resolve(res.tempFilePath || src), fail: () => resolve(src) })
+})
 
 Page({
   data: {
@@ -45,10 +49,11 @@ Page({
 
   async search(path) {
     let imageBase64 = ''
+    const smallPath = await compressForSearch(path)
     try {
       imageBase64 = await new Promise((resolve, reject) => {
         wx.getFileSystemManager().readFile({
-          filePath: path,
+          filePath: smallPath,
           encoding: 'base64',
           success: (res) => resolve(res.data || ''),
           fail: reject,

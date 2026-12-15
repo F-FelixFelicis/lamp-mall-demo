@@ -3,8 +3,12 @@ const navTitle = require('../../utils/nav-title')
 const { featureFromPixels, compare } = require('../../utils/image-features')
 const { localizeTitle } = require('../../utils/content-i18n')
 
-const FRIEND_SEARCH_URL = 'https://defines-diagram-poll-richards.trycloudflare.com/api/friend-search'
-const FRIEND_IMAGE_BASE = 'https://defines-diagram-poll-richards.trycloudflare.com'
+const FRIEND_SEARCH_URL = 'https://57ea457a9fea572f-60-176-44-243.serveousercontent.com/api/friend-search'
+const FRIEND_IMAGE_BASE = 'https://57ea457a9fea572f-60-176-44-243.serveousercontent.com'
+const compressForSearch = (src) => new Promise((resolve) => {
+  if (!wx.compressImage) return resolve(src)
+  wx.compressImage({ src, quality: 55, compressedWidth: 320, success: (res) => resolve(res.tempFilePath || src), fail: () => resolve(src) })
+})
 
 Page({
   data: {
@@ -55,10 +59,11 @@ Page({
     })
   },
 
-  searchWithFriend(path) {
+  async searchWithFriend(path) {
+    const smallPath = await compressForSearch(path)
     return new Promise((resolve, reject) => {
       wx.getFileSystemManager().readFile({
-        filePath: path,
+        filePath: smallPath,
         encoding: 'base64',
         success: (file) => {
           wx.request({
