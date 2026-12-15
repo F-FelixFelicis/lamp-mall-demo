@@ -1,6 +1,6 @@
 const api = require('../../utils/api')
 
-const FRIEND_SEARCH_URL = 'https://57ea457a9fea572f-60-176-44-243.serveousercontent.com/api/friend-search'
+const FRIEND_SEARCH_URL = 'https://083343782cffbdc1-60-176-44-243.serveousercontent.com/api/friend-search'
 const compressForSearch = (src) => new Promise((resolve) => {
   if (!wx.compressImage) return resolve(src)
   wx.compressImage({ src, quality: 55, compressedWidth: 320, success: (res) => resolve(res.tempFilePath || src), fail: () => resolve(src) })
