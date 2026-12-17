@@ -555,10 +555,11 @@ async function pollImageJobs() {
   imagePolling = true
   try {
     const res = await db.collection('image_jobs').where({ status: 'pending' }).orderBy('createdAt', 'asc').limit(3).get()
+    if ((res.data || []).length) console.log('[image-jobs] pending', res.data.length)
     for (const job of res.data || []) {
       const id = job._id || job.id
       if (!id) continue
-      await db.collection('image_jobs').doc(id).update({ data: { status: 'processing' } })
+      await db.collection('image_jobs').doc(id).update({ status: 'processing' })
       try {
         const response = await fetch(`http://127.0.0.1:${PORT}/api/friend-search`, {
           method: 'POST',
@@ -569,19 +570,17 @@ async function pollImageJobs() {
         if (!response.ok || payload.code !== 200) throw new Error(payload.message || '图搜失败')
         const data = payload.data || {}
         await db.collection('image_jobs').doc(id).update({
-          data: {
-            status: 'done',
-            results: data.results || [],
-            hit: !!data.hit,
-            threshold: data.threshold || 0,
-            modelVersion: data.modelVersion || '',
-            imageBase64: '',
-            finishedAt: Date.now(),
-          },
+          status: 'done',
+          results: data.results || [],
+          hit: !!data.hit,
+          threshold: data.threshold || 0,
+          modelVersion: data.modelVersion || '',
+          imageBase64: '',
+          finishedAt: Date.now(),
         })
       } catch (e) {
         await db.collection('image_jobs').doc(id).update({
-          data: { status: 'error', message: (e && e.message) || '图搜失败', imageBase64: '', finishedAt: Date.now() },
+          status: 'error', message: (e && e.message) || '图搜失败', imageBase64: '', finishedAt: Date.now(),
         })
       }
     }

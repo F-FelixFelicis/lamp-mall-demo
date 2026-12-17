@@ -77,6 +77,14 @@ async function resetPassword(phone, password, code) {
   return cloud.call('merchantResetPassword', { phone, password, code })
 }
 
+async function submitImageSearch(imageBase64) {
+  return cloud.call('submitImageSearch', { imageBase64 })
+}
+
+async function getImageSearchResult(id) {
+  return cloud.call('imageSearchResult', { id })
+}
+
 async function deleteOffer(id) {
   return cloud.call('merchantDeleteOffer', { id })
 }
@@ -127,6 +135,8 @@ module.exports = {
   saveOffer,
   saveQualification,
   resetPassword,
+  submitImageSearch,
+  getImageSearchResult,
   offers,
   deleteOffer,
   reviews,
