@@ -24,14 +24,6 @@
         <text>商品评价</text>
         <text class="arrow">›</text>
       </view>
-      <view class="menu" bindtap="goOrders">
-        <text>订单履约</text>
-        <text class="arrow">›</text>
-      </view>
-      <view class="menu" bindtap="goProducts">
-        <text>商品与 SKU</text>
-        <text class="arrow">›</text>
-      </view>
       <view class="menu" bindtap="goOffers">
         <text>报价与库存</text>
         <text class="arrow">›</text>
