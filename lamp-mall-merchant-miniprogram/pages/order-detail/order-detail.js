@@ -50,6 +50,12 @@ Page({
     if (phone) wx.makePhoneCall({ phoneNumber: phone })
   },
 
+  openProduct(e) {
+    const id = e.currentTarget.dataset.id
+    if (!id) return
+    wx.navigateTo({ url: '/pages/product-preview/product-preview?id=' + id })
+  },
+
   previewVoucher() {
     if (this.data.order && this.data.order.ship && this.data.order.ship.voucher) {
       wx.previewImage({ urls: [this.data.order.ship.voucher] })
