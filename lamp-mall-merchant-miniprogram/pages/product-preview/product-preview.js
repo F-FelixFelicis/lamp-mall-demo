@@ -33,7 +33,9 @@ Page({
       .then((data) => {
         const skus = (data.skus || []).map((entry, index) => {
           const offers = entry.offers || []
-          const prices = offers.map((o) => Number(o.price) || 0).filter((n) => n > 0)
+          const prices = offers
+            .map((o) => Number(o.price != null ? o.price : String(o.priceText || '').replace(/,/g, '')) || 0)
+            .filter((n) => n > 0)
           return Object.assign({}, entry, {
             key: index,
             minPriceText: prices.length ? fmt.money(Math.min.apply(null, prices)) : '—',

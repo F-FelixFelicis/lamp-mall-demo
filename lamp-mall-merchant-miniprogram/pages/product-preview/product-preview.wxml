@@ -54,7 +54,9 @@
         </view>
         <view class="review-text">{{item.content}}</view>
         <view class="review-reply" wx:if="{{item.reply}}">商家回复：{{item.reply}}</view>
-        <button class="review-btn" data-id="{{item._id}}" bindtap="replyReview">{{item.reply ? '修改回复' : '回复评价'}}</button>
+        <view class="review-actions">
+          <text class="review-action" data-id="{{item._id}}" bindtap="replyReview">{{item.reply ? '修改回复' : '回复'}}</text>
+        </view>
       </view>
       <view class="empty" wx:if="{{reviewCount === 0}}">还没有评价</view>
     </view>

@@ -225,14 +225,16 @@
   line-height: 1.6;
 }
 
-.review-btn {
-  margin-top: 12rpx;
-  height: 60rpx;
-  line-height: 60rpx;
-  font-size: 22rpx;
-  background: #fff;
+.review-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 8rpx;
+}
+
+.review-action {
   color: #a96a1d;
-  border: 1rpx solid #e6c89a;
+  font-size: 22rpx;
+  padding: 4rpx 2rpx;
 }
 
 .empty {
