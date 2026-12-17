@@ -35,6 +35,18 @@
       <view class="no-offer" wx:if="{{entry.offers.length === 0}}">该 SKU 暂无报价</view>
     </view>
 
+    <view class="section-title">商品评价（{{reviews.length}}）</view>
+    <view class="review-card" wx:for="{{reviews}}" wx:key="_id">
+      <view class="review-head">
+        <text class="review-name">{{item.customerName || '顾客'}}</text>
+        <text class="review-date">{{item.dateText || ''}}</text>
+      </view>
+      <view class="review-content">{{item.content}}</view>
+      <view class="review-reply" wx:if="{{item.reply}}">商家回复：{{item.reply}}</view>
+      <button class="btn btn-ghost review-btn" data-id="{{item._id}}" bindtap="replyReview">{{item.reply ? '修改回复' : '回复评价'}}</button>
+    </view>
+    <view class="no-offer" wx:if="{{reviews.length === 0}}">暂无评价</view>
+
     <view class="tip">商品与报价都可以在这里维护。</view>
     <view class="footer-space"></view>
   </view>

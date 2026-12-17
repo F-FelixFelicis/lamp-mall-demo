@@ -19,7 +19,8 @@
       <view class="media" wx:if="{{item.videos.length}}">
         <video class="video" wx:for="{{item.videos}}" wx:for-item="video" wx:key="*this" src="{{video}}" controls="{{true}}" enable-fullscreen="{{true}}" object-fit="cover" />
       </view>
-      <view class="reply" wx:if="{{item.reply}}">平台回复：{{item.reply}}</view>
+      <view class="reply" wx:if="{{item.reply}}">商家回复：{{item.reply}}</view>
+      <button class="reply-btn" data-id="{{item._id}}" bindtap="replyReview">{{item.reply ? '修改回复' : '回复评价'}}</button>
     </view>
   </view>
   <view class="empty" wx:else>还没有评价</view>

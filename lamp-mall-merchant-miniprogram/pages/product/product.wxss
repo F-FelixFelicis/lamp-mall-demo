@@ -130,3 +130,10 @@
 
 .gallery { background: #f4f0e9; }
 .gallery-img { background: #f4f0e9; }
+
+.review-card { background: #fff; border-radius: 18rpx; padding: 22rpx; margin-bottom: 16rpx; }
+.review-head { display: flex; align-items: center; justify-content: space-between; font-size: 22rpx; color: #8f949f; }
+.review-name { color: #3c4049; font-weight: 600; }
+.review-content { margin-top: 12rpx; font-size: 24rpx; line-height: 1.7; color: #3c4049; }
+.review-reply { margin-top: 12rpx; padding: 12rpx 14rpx; border-radius: 10rpx; background: #f7f1e6; color: #7a4a12; font-size: 23rpx; line-height: 1.6; }
+.review-btn { margin-top: 14rpx; height: 60rpx; line-height: 60rpx; font-size: 22rpx; }

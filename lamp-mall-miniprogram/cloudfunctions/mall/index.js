@@ -1502,11 +1502,15 @@ async function handle(action, payload, openid, customerPhone, token) {
     }
     case 'merchantProductDetail': {
       const merchant = await requireMerchant(token)
-      const [spus, offers] = await Promise.all([allDocs('spus'), allDocs('offers')])
+      const [spus, offers, reviews] = await Promise.all([allDocs('spus'), allDocs('offers'), allDocs('reviews', { spuId: payload.id })])
       const spu = spus.find((s) => s.id === payload.id && s.merchantId === merchant.id)
       if (!spu) throw new Error('商品不存在或不属于当前商家')
       return {
         spu: Object.assign({}, spu, { imageUrls: await resolveImages(spu.images) }),
+        reviews: reviews
+          .filter((r) => r.status !== 'hidden')
+          .sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)))
+          .map((r) => Object.assign({}, r, { dateText: dateOnly(r.createdAt) })),
         skus: spu.skus.map((sku) => ({
           sku,
           offers: offers
@@ -1564,6 +1568,28 @@ async function handle(action, payload, openid, customerPhone, token) {
         .filter((r) => byId[r.spuId] && r.status !== 'hidden')
         .sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)))
         .map((r) => Object.assign({}, r, { spuTitle: byId[r.spuId].title }))
+    }
+    case 'merchantReplyReview': {
+      const merchant = await requireMerchant(token)
+      const id = String(payload.id || payload.reviewId || '')
+      if (!id) throw new Error('缺少评价编号')
+      let review = null
+      try {
+        review = unwrapDoc((await db.collection('reviews').doc(id).get()).data)
+      } catch (e) {
+        review = null
+      }
+      if (!review) throw new Error('评价不存在')
+      const spus = await allDocs('spus')
+      const spu = spus.find((s) => s.id === review.spuId && s.merchantId === merchant.id)
+      if (!spu) throw new Error('无权回复该评价')
+      const reply = String(payload.reply || '').trim()
+      if (!reply) throw new Error('请填写回复内容')
+      if (reply.length > 300) throw new Error('回复内容最多 300 字')
+      await db.collection('reviews').doc(id).update({
+        data: { reply, replyAt: nowIso(), replyBy: merchant.id },
+      })
+      return { id, reply }
     }
     case 'merchantOrderDetail': {
       const merchant = await requireMerchant(token)

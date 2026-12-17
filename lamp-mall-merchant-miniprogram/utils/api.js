@@ -97,6 +97,10 @@ async function reviews() {
   return cloud.call('merchantReviews')
 }
 
+async function replyReview(id, reply) {
+  return cloud.call('merchantReplyReview', { id, reply })
+}
+
 async function orders() {
   return cloud.call('merchantOrders')
 }
@@ -140,6 +144,7 @@ module.exports = {
   offers,
   deleteOffer,
   reviews,
+  replyReview,
   orders,
   orderDetail,
   confirmOrder,

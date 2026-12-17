@@ -52,4 +52,30 @@ Page({
     const images = this.data.list.reduce((all, r) => all.concat(r.images || []), [])
     if (src) wx.previewImage({ current: src, urls: images })
   },
+
+  replyReview(e) {
+    const id = e.currentTarget.dataset.id
+    const target = (this.data.list || []).find((r) => (r._id || r.id) === id) || {}
+    wx.showModal({
+      title: target.reply ? '修改回复' : '回复评价',
+      editable: true,
+      content: target.reply || '',
+      placeholderText: '请输入回复内容',
+      success: (res) => {
+        if (!res.confirm) return
+        const reply = String(res.content || '').trim()
+        if (!reply) {
+          wx.showToast({ title: '请填写回复内容', icon: 'none' })
+          return
+        }
+        api
+          .replyReview(id, reply)
+          .then(() => {
+            wx.showToast({ title: '回复已保存', icon: 'success' })
+            this.load()
+          })
+          .catch((err) => wx.showToast({ title: err.message || '回复失败', icon: 'none' }))
+      },
+    })
+  },
 })
