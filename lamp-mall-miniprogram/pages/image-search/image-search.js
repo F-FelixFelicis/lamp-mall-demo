@@ -3,8 +3,8 @@ const navTitle = require('../../utils/nav-title')
 const { featureFromPixels, compare } = require('../../utils/image-features')
 const { localizeTitle } = require('../../utils/content-i18n')
 
-const FRIEND_SEARCH_URL = 'http://10.252.34.241:8000/api/friend-search'
-const FRIEND_IMAGE_BASE = 'http://10.252.34.241:8000'
+const FRIEND_SEARCH_URL = 'http://10.138.33.104:8000/api/friend-search'
+const FRIEND_IMAGE_BASE = 'http://10.138.33.104:8000'
 const compressForSearch = (src) => new Promise((resolve) => {
   if (!wx.compressImage) return resolve(src)
   wx.compressImage({ src, quality: 55, compressedWidth: 320, success: (res) => resolve(res.tempFilePath || src), fail: () => resolve(src) })
