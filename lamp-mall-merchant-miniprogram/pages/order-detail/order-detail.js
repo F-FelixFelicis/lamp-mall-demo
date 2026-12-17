@@ -53,7 +53,7 @@ Page({
   openProduct(e) {
     const id = e.currentTarget.dataset.id
     if (!id) return
-    wx.navigateTo({ url: '/pages/product-preview/product-preview?id=' + id })
+    wx.navigateTo({ url: '/pages/product/product?id=' + id })
   },
 
   previewVoucher() {
