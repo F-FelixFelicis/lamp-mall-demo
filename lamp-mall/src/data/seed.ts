@@ -894,3 +894,7 @@ users.push(...friend3Users)
 spus.push(...friend3Spus)
 offers.push(...friend3Offers)
 friend3Users.forEach((user) => { demoPasswords[user.phone] = '123456' })
+for (const id of ['spu-t53', 'spu-t78', 'spu-t95', 'spu-t96']) {
+  for (let i = spus.length - 1; i >= 0; i--) if (spus[i].id === id) spus.splice(i, 1)
+  for (let i = offers.length - 1; i >= 0; i--) if (offers[i].spuId === id) offers.splice(i, 1)
+}

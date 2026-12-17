@@ -31,7 +31,7 @@ export interface DB {
 const DB_KEY = 'lumina.mall.db.v1'
 export const DB_STORAGE_KEY = DB_KEY
 const LEGACY_SESSION_KEY = 'lumina.mall.session.v1'
-export const DB_VERSION = 13
+export const DB_VERSION = 14
 
 /** 三端各自独立的登录态，互不覆盖 */
 export type SessionScope = 'customer' | 'merchant' | 'admin'
@@ -174,6 +174,14 @@ export const readDB = (): DB => {
         parsed.spus.push(...friend3Spus.filter((spu) => !spuIds.has(spu.id)))
         parsed.offers.push(...friend3Offers.filter((o) => !offerIds.has(o.id)))
         parsed.users = dedupeUsers(parsed.users)
+        parsed.version = DB_VERSION
+        localStorage.setItem(DB_KEY, JSON.stringify(parsed))
+        return parsed
+      }
+      if (parsed.version === 13) {
+        const removed = ['spu-t53', 'spu-t78', 'spu-t95', 'spu-t96']
+        parsed.spus = parsed.spus.filter((spu) => !removed.includes(spu.id))
+        parsed.offers = parsed.offers.filter((o) => !removed.includes(o.spuId))
         parsed.version = DB_VERSION
         localStorage.setItem(DB_KEY, JSON.stringify(parsed))
         return parsed

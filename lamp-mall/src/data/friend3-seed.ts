@@ -2070,45 +2070,6 @@ export const friend3Spus = [
     "initialPrice": 399
   },
   {
-    "id": "spu-t53",
-    "merchantId": "m-f2",
-    "title": "现代简约壁灯 53",
-    "subtitle": "",
-    "brand": "壁灯馆",
-    "categoryId": "wall",
-    "space": "卧室",
-    "style": "现代简约",
-    "images": [
-      "/assets/friend-products3/wall_003_917198076898.jpg"
-    ],
-    "description": "适合卧室、走廊和背景墙使用。贴墙安装节省空间，光线柔和，适合做局部照明与氛围补光。",
-    "features": [
-      "贴墙安装省空间",
-      "柔和氛围补光",
-      "适合卧室与走廊"
-    ],
-    "skus": [
-      {
-        "id": "spu-t53-sku-1",
-        "spuId": "spu-t53",
-        "label": "标准款 · 3000K",
-        "spec": {
-          "power": "12W",
-          "color": "",
-          "colorTemp": "3000K",
-          "size": "标准",
-          "material": "金属"
-        }
-      }
-    ],
-    "status": "on_sale",
-    "reviewNote": "朋友图库导入，准予上架。",
-    "createdAt": "2026-12-15T16:00:00.000Z",
-    "updatedAt": "2026-12-15T16:00:00.000Z",
-    "sales": 12,
-    "initialPrice": 399
-  },
-  {
     "id": "spu-t54",
     "merchantId": "m-f2",
     "title": "现代简约壁灯 54",
@@ -3045,45 +3006,6 @@ export const friend3Spus = [
     "initialPrice": 399
   },
   {
-    "id": "spu-t78",
-    "merchantId": "m-f2",
-    "title": "现代简约壁灯 78",
-    "subtitle": "",
-    "brand": "壁灯馆",
-    "categoryId": "wall",
-    "space": "卧室",
-    "style": "现代简约",
-    "images": [
-      "/assets/friend-products3/wall_028_1103209608442.jpg"
-    ],
-    "description": "适合卧室、走廊和背景墙使用。贴墙安装节省空间，光线柔和，适合做局部照明与氛围补光。",
-    "features": [
-      "贴墙安装省空间",
-      "柔和氛围补光",
-      "适合卧室与走廊"
-    ],
-    "skus": [
-      {
-        "id": "spu-t78-sku-1",
-        "spuId": "spu-t78",
-        "label": "标准款 · 3000K",
-        "spec": {
-          "power": "12W",
-          "color": "",
-          "colorTemp": "3000K",
-          "size": "标准",
-          "material": "金属"
-        }
-      }
-    ],
-    "status": "on_sale",
-    "reviewNote": "朋友图库导入，准予上架。",
-    "createdAt": "2026-12-15T16:00:00.000Z",
-    "updatedAt": "2026-12-15T16:00:00.000Z",
-    "sales": 12,
-    "initialPrice": 399
-  },
-  {
     "id": "spu-t79",
     "merchantId": "m-f2",
     "title": "现代简约壁灯 79",
@@ -3705,84 +3627,6 @@ export const friend3Spus = [
     "createdAt": "2026-12-15T16:00:00.000Z",
     "updatedAt": "2026-12-15T16:00:00.000Z",
     "sales": 13,
-    "initialPrice": 399
-  },
-  {
-    "id": "spu-t95",
-    "merchantId": "m-f2",
-    "title": "现代简约壁灯 95",
-    "subtitle": "",
-    "brand": "壁灯馆",
-    "categoryId": "wall",
-    "space": "卧室",
-    "style": "现代简约",
-    "images": [
-      "/assets/friend-products3/wall_045_952931090090.jpg"
-    ],
-    "description": "适合卧室、走廊和背景墙使用。贴墙安装节省空间，光线柔和，适合做局部照明与氛围补光。",
-    "features": [
-      "贴墙安装省空间",
-      "柔和氛围补光",
-      "适合卧室与走廊"
-    ],
-    "skus": [
-      {
-        "id": "spu-t95-sku-1",
-        "spuId": "spu-t95",
-        "label": "标准款 · 3000K",
-        "spec": {
-          "power": "12W",
-          "color": "",
-          "colorTemp": "3000K",
-          "size": "标准",
-          "material": "金属"
-        }
-      }
-    ],
-    "status": "on_sale",
-    "reviewNote": "朋友图库导入，准予上架。",
-    "createdAt": "2026-12-15T16:00:00.000Z",
-    "updatedAt": "2026-12-15T16:00:00.000Z",
-    "sales": 14,
-    "initialPrice": 399
-  },
-  {
-    "id": "spu-t96",
-    "merchantId": "m-f2",
-    "title": "现代简约壁灯 96",
-    "subtitle": "",
-    "brand": "壁灯馆",
-    "categoryId": "wall",
-    "space": "卧室",
-    "style": "现代简约",
-    "images": [
-      "/assets/friend-products3/wall_046_803035062792.jpg"
-    ],
-    "description": "适合卧室、走廊和背景墙使用。贴墙安装节省空间，光线柔和，适合做局部照明与氛围补光。",
-    "features": [
-      "贴墙安装省空间",
-      "柔和氛围补光",
-      "适合卧室与走廊"
-    ],
-    "skus": [
-      {
-        "id": "spu-t96-sku-1",
-        "spuId": "spu-t96",
-        "label": "标准款 · 3000K",
-        "spec": {
-          "power": "12W",
-          "color": "",
-          "colorTemp": "3000K",
-          "size": "标准",
-          "material": "金属"
-        }
-      }
-    ],
-    "status": "on_sale",
-    "reviewNote": "朋友图库导入，准予上架。",
-    "createdAt": "2026-12-15T16:00:00.000Z",
-    "updatedAt": "2026-12-15T16:00:00.000Z",
-    "sales": 10,
     "initialPrice": 399
   },
   {
@@ -4672,20 +4516,6 @@ export const friend3Offers = [
     "reviewedAt": "2026-12-15T16:00:00.000Z"
   },
   {
-    "id": "offer-spu-t53-1-1",
-    "spuId": "spu-t53",
-    "skuId": "spu-t53-sku-1",
-    "merchantId": "m-f2",
-    "price": 379,
-    "stock": 29,
-    "validFrom": "2026-12-15",
-    "validTo": "2027-12-31",
-    "status": "active",
-    "reviewNote": null,
-    "submittedAt": "2026-12-15T16:00:00.000Z",
-    "reviewedAt": "2026-12-15T16:00:00.000Z"
-  },
-  {
     "id": "offer-spu-t54-1-1",
     "spuId": "spu-t54",
     "skuId": "spu-t54-sku-1",
@@ -5022,20 +4852,6 @@ export const friend3Offers = [
     "reviewedAt": "2026-12-15T16:00:00.000Z"
   },
   {
-    "id": "offer-spu-t78-1-1",
-    "spuId": "spu-t78",
-    "skuId": "spu-t78-sku-1",
-    "merchantId": "m-f2",
-    "price": 379,
-    "stock": 20,
-    "validFrom": "2026-12-15",
-    "validTo": "2027-12-31",
-    "status": "active",
-    "reviewNote": null,
-    "submittedAt": "2026-12-15T16:00:00.000Z",
-    "reviewedAt": "2026-12-15T16:00:00.000Z"
-  },
-  {
     "id": "offer-spu-t79-1-1",
     "spuId": "spu-t79",
     "skuId": "spu-t79-sku-1",
@@ -5252,34 +5068,6 @@ export const friend3Offers = [
     "merchantId": "m-f2",
     "price": 379,
     "stock": 26,
-    "validFrom": "2026-12-15",
-    "validTo": "2027-12-31",
-    "status": "active",
-    "reviewNote": null,
-    "submittedAt": "2026-12-15T16:00:00.000Z",
-    "reviewedAt": "2026-12-15T16:00:00.000Z"
-  },
-  {
-    "id": "offer-spu-t95-1-1",
-    "spuId": "spu-t95",
-    "skuId": "spu-t95-sku-1",
-    "merchantId": "m-f2",
-    "price": 379,
-    "stock": 29,
-    "validFrom": "2026-12-15",
-    "validTo": "2027-12-31",
-    "status": "active",
-    "reviewNote": null,
-    "submittedAt": "2026-12-15T16:00:00.000Z",
-    "reviewedAt": "2026-12-15T16:00:00.000Z"
-  },
-  {
-    "id": "offer-spu-t96-1-1",
-    "spuId": "spu-t96",
-    "skuId": "spu-t96-sku-1",
-    "merchantId": "m-f2",
-    "price": 379,
-    "stock": 32,
     "validFrom": "2026-12-15",
     "validTo": "2027-12-31",
     "status": "active",
