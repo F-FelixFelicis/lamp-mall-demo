@@ -3,6 +3,13 @@
   padding: 60rpx 28rpx 40rpx;
 }
 
+.loading {
+  padding: 160rpx 0;
+  text-align: center;
+  color: #8f949f;
+  font-size: 24rpx;
+}
+
 .avatar-section {
   display: flex;
   flex-direction: column;

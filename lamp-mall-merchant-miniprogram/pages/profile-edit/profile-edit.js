@@ -14,18 +14,29 @@ Page({
   },
 
   onLoad() {
+    const cached = api.currentMerchant()
+    if (cached) {
+      const name = cached.profileName || cached.merchantName || ''
+      this.setData({
+        loading: false,
+        name,
+        initial: firstChar(name),
+        avatarFile: cached.avatar || '',
+        avatarUrl: cached.avatarUrl || '',
+      })
+    }
     this.load()
   },
 
   async load() {
     try {
       const fresh = await api.qualification()
-      const name = fresh.profileName || fresh.shopName || fresh.brand || ''
-      const avatarFile = fresh.avatar || ''
+      const name = fresh.profileName || fresh.shopName || fresh.brand || this.data.name || ''
+      const avatarFile = fresh.avatar || this.data.avatarFile || ''
       this.setData({ loading: false, name, initial: firstChar(name), avatarFile })
       if (avatarFile) {
         const avatarUrl = await this.resolveAvatar(avatarFile)
-        this.setData({ avatarUrl })
+        if (avatarUrl) this.setData({ avatarUrl })
       }
     } catch (e) {
       this.setData({ loading: false })

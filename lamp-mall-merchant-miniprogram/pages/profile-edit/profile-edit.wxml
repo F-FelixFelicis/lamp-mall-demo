@@ -1,4 +1,7 @@
 <view class="profile-edit-page">
+  <view class="loading" wx:if="{{loading}}">正在加载资料…</view>
+
+  <block wx:else>
   <view class="avatar-section">
     <view class="avatar-big" bindtap="chooseAvatar">
       <image class="avatar-img" wx:if="{{avatarUrl}}" src="{{avatarUrl}}" mode="aspectFill" />
@@ -18,4 +21,5 @@
 
   <button class="btn save-btn" loading="{{saving}}" bindtap="save">保存</button>
   <view class="tip">头像和名称只影响商家工作台显示</view>
+  </block>
 </view>
