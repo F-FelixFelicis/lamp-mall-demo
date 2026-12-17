@@ -47,15 +47,10 @@ Page({
 
   start(path) {
     this.setData({ preview: path, stage: 'searching', hits: [], error: '' })
-    this.searchWithFriend(path).catch(() => {
-      // 公网服务不可用时仍保留本地特征搜索，避免整页不可用。
-      this.extract(path)
-        .then((query) => this.search(query))
-        .catch((err) => {
-          const fallback = this.data.lang === 'en' ? 'Image analysis failed. Try another photo.' : '图片分析失败，请换一张试试'
-          this.setData({ stage: 'idle', error: err.message || fallback })
-          wx.showToast({ title: err.message || fallback, icon: 'none' })
-        })
+    this.searchWithFriend(path).catch((err) => {
+      const message = (err && err.message) || (this.data.lang === 'en' ? 'Image search service is unavailable. Check the network and try again.' : '图搜服务不可用，请检查网络后重试')
+      this.setData({ stage: 'idle', error: message })
+      wx.showToast({ title: message, icon: 'none' })
     })
   },
 
@@ -71,11 +66,11 @@ Page({
             method: 'POST',
             header: { 'content-type': 'application/json' },
             data: { imageBase64: file.data || '' },
-            success: (res) => {
+            success: async (res) => {
               try {
                 const payload = res.data || {}
                 if (payload.code !== 200 || !payload.data) throw new Error(payload.message || '搜图服务返回异常')
-                const hits = (payload.data.results || []).map((item, index) => {
+                const candidates = (payload.data.results || []).map((item, index) => {
                   const match = /^SPU(\d+)_/i.exec(String(item.assetId || ''))
                   const mappedId = item.spuId && String(item.spuId).indexOf('spu-') === 0
                     ? String(item.spuId)
@@ -83,16 +78,40 @@ Page({
                   return {
                     key: item.assetId || ('image-' + index),
                     spuId: mappedId,
-                    title: item.title,
-                    image: item.mallImage || (item.mainImage && item.mainImage.indexOf('/') === 0 ? FRIEND_IMAGE_BASE + item.mainImage : item.mainImage),
                     score: item.score,
                     scoreText: Math.round(Number(item.score || 0) * 100) + '%',
-                    reason: this.data.lang === 'en' ? 'ResNet50 visual similarity' : 'ResNet50 视觉相似度',
-                    external: !mappedId,
-                    skuCount: 0,
+                    image: item.mallImage || (item.mainImage && item.mainImage.indexOf('/') === 0 ? FRIEND_IMAGE_BASE + item.mainImage : item.mainImage),
+                    title: item.title,
                   }
-                })
-                this.setData({ hits, stage: 'done' })
+                }).filter((item) => item.spuId)
+                const hits = []
+                for (const item of candidates) {
+                  if (hits.length >= 8) break
+                  let product = null
+                  try {
+                    product = await api.getProduct(item.spuId)
+                  } catch (e) {
+                    product = null
+                  }
+                  if (!product) continue
+                  hits.push({
+                    key: item.key,
+                    spuId: item.spuId,
+                    title: product.title || item.title,
+                    image: (product.images && product.images[0]) || item.image,
+                    score: item.score,
+                    scoreText: item.scoreText,
+                    reason: this.data.lang === 'en' ? 'AI visual similarity' : 'AI 视觉相似度',
+                    external: false,
+                    skuCount: (product.skus || []).length,
+                  })
+                }
+                if (!hits.length) {
+                  this.setData({ stage: 'idle', error: this.data.lang === 'en' ? 'No similar on-sale lamps found. Try another photo.' : '没有找到相似的在售灯具，请换一张图片试试' })
+                  resolve([])
+                  return
+                }
+                this.setData({ hits, stage: 'done', error: '' })
                 resolve(hits)
               } catch (err) {
                 this.setData({ stage: 'idle', error: err.message || '搜图失败' })
