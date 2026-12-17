@@ -104,8 +104,10 @@ Page({
     for (const item of candidates) {
       if (hits.length >= 8) break
       let product = null
+      let detail = null
       try {
-        product = await api.getProduct(item.spuId)
+        detail = await api.getProduct(item.spuId)
+        product = detail && detail.spu ? detail.spu : detail
       } catch (e) {
         product = null
       }
@@ -119,7 +121,7 @@ Page({
         scoreText: item.scoreText,
         reason: this.data.lang === 'en' ? 'AI visual similarity' : 'AI 视觉相似度',
         external: false,
-        skuCount: (product.skus || []).length,
+        skuCount: ((detail && detail.skus) || product.skus || []).length,
       })
     }
     return hits
