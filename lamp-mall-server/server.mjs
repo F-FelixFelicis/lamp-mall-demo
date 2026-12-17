@@ -549,6 +549,51 @@ server.post('/api/customer/search/image', express.raw({ type: '*/*', limit: '12m
   }
 })
 
+let imagePolling = false
+async function pollImageJobs() {
+  if (imagePolling) return
+  imagePolling = true
+  try {
+    const res = await db.collection('image_jobs').where({ status: 'pending' }).orderBy('createdAt', 'asc').limit(3).get()
+    for (const job of res.data || []) {
+      const id = job._id || job.id
+      if (!id) continue
+      await db.collection('image_jobs').doc(id).update({ data: { status: 'processing' } })
+      try {
+        const response = await fetch(`http://127.0.0.1:${PORT}/api/friend-search`, {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ imageBase64: job.imageBase64 || '' }),
+        })
+        const payload = await response.json()
+        if (!response.ok || payload.code !== 200) throw new Error(payload.message || '图搜失败')
+        const data = payload.data || {}
+        await db.collection('image_jobs').doc(id).update({
+          data: {
+            status: 'done',
+            results: data.results || [],
+            hit: !!data.hit,
+            threshold: data.threshold || 0,
+            modelVersion: data.modelVersion || '',
+            imageBase64: '',
+            finishedAt: Date.now(),
+          },
+        })
+      } catch (e) {
+        await db.collection('image_jobs').doc(id).update({
+          data: { status: 'error', message: (e && e.message) || '图搜失败', imageBase64: '', finishedAt: Date.now() },
+        })
+      }
+    }
+  } catch (e) {
+    console.error('[image-jobs] poll failed', e.message)
+  } finally {
+    imagePolling = false
+  }
+}
+
 server.listen(PORT, '0.0.0.0', () => {
   console.log(`LampMall backend on http://0.0.0.0:${PORT}`)
+  setInterval(() => { pollImageJobs() }, 700)
+  pollImageJobs()
 })

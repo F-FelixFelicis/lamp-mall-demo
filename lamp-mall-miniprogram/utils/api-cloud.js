@@ -236,6 +236,14 @@ async function imageSearch(input) {
   return call('imageSearch', input || {})
 }
 
+async function submitImageSearch(imageBase64) {
+  return call('submitImageSearch', { imageBase64 })
+}
+
+async function getImageSearchResult(id) {
+  return call('imageSearchResult', { id })
+}
+
 async function getImageCandidates() {
   const list = await call('imageCandidates')
   const map = {}
@@ -285,5 +293,7 @@ module.exports = {
   removeAddress,
   getImageCandidates,
   imageSearch,
+  submitImageSearch,
+  getImageSearchResult,
   resetDemoData,
 }

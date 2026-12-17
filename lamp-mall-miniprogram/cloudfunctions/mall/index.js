@@ -1214,6 +1214,34 @@ async function handle(action, payload, openid, customerPhone, token) {
       if (!url) throw new Error('小程序码地址获取失败')
       return { ok: true, data: { fileID: uploaded.fileID, url } }
     }
+    case 'submitImageSearch': {
+      const base64 = String(payload.imageBase64 || '').replace(/^data:[^,]+,/, '')
+      if (!base64) throw new Error('缺少图片')
+      const id = 'img-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8)
+      await db.collection('image_jobs').doc(id).set({
+        data: { id, imageBase64: base64, status: 'pending', createdAt: Date.now() },
+      })
+      return { id }
+    }
+    case 'imageSearchResult': {
+      const id = String(payload.id || '')
+      if (!id) throw new Error('缺少图搜任务')
+      let job = null
+      try {
+        job = unwrapDoc((await db.collection('image_jobs').doc(id).get()).data)
+      } catch (e) {
+        job = null
+      }
+      if (!job) throw new Error('图搜任务不存在')
+      return {
+        status: job.status,
+        results: job.results || [],
+        hit: !!job.hit,
+        threshold: job.threshold || 0,
+        modelVersion: job.modelVersion || '',
+        message: job.message || '',
+      }
+    }
     case 'imageSearch': {
       let imageBuffer = null
       if (payload.imageBase64) {

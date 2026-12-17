@@ -56,77 +56,73 @@ Page({
 
   async searchWithFriend(path) {
     const smallPath = await compressForSearch(path)
-    return new Promise((resolve, reject) => {
+    const imageBase64 = await new Promise((resolve, reject) => {
       wx.getFileSystemManager().readFile({
         filePath: smallPath,
         encoding: 'base64',
-        success: (file) => {
-          wx.request({
-            url: FRIEND_SEARCH_URL,
-            method: 'POST',
-            header: { 'content-type': 'application/json' },
-            data: { imageBase64: file.data || '' },
-            success: async (res) => {
-              try {
-                const payload = res.data || {}
-                if (payload.code !== 200 || !payload.data) throw new Error(payload.message || '搜图服务返回异常')
-                const candidates = (payload.data.results || []).map((item, index) => {
-                  const match = /^SPU(\d+)_/i.exec(String(item.assetId || ''))
-                  const mappedId = item.spuId && String(item.spuId).indexOf('spu-') === 0
-                    ? String(item.spuId)
-                    : (match ? 'spu-f' + String(Number(match[1])).padStart(2, '0') : '')
-                  return {
-                    key: item.assetId || ('image-' + index),
-                    spuId: mappedId,
-                    score: item.score,
-                    scoreText: Math.round(Number(item.score || 0) * 100) + '%',
-                    image: item.mallImage || (item.mainImage && item.mainImage.indexOf('/') === 0 ? FRIEND_IMAGE_BASE + item.mainImage : item.mainImage),
-                    title: item.title,
-                  }
-                }).filter((item) => item.spuId)
-                const hits = []
-                for (const item of candidates) {
-                  if (hits.length >= 8) break
-                  let product = null
-                  try {
-                    product = await api.getProduct(item.spuId)
-                  } catch (e) {
-                    product = null
-                  }
-                  if (!product) continue
-                  hits.push({
-                    key: item.key,
-                    spuId: item.spuId,
-                    title: product.title || item.title,
-                    image: (product.images && product.images[0]) || item.image,
-                    score: item.score,
-                    scoreText: item.scoreText,
-                    reason: this.data.lang === 'en' ? 'AI visual similarity' : 'AI 视觉相似度',
-                    external: false,
-                    skuCount: (product.skus || []).length,
-                  })
-                }
-                if (!hits.length) {
-                  this.setData({ stage: 'idle', error: this.data.lang === 'en' ? 'No similar on-sale lamps found. Try another photo.' : '没有找到相似的在售灯具，请换一张图片试试' })
-                  resolve([])
-                  return
-                }
-                this.setData({ hits, stage: 'done', error: '' })
-                resolve(hits)
-              } catch (err) {
-                this.setData({ stage: 'idle', error: err.message || '搜图失败' })
-                reject(err)
-              }
-            },
-            fail: (err) => {
-              this.setData({ stage: 'idle', error: (err && err.errMsg) || '搜图服务不可用' })
-              reject(err)
-            },
-          })
-        },
+        success: (res) => resolve(res.data || ''),
         fail: (err) => reject(err),
       })
     })
+    const job = await api.submitImageSearch(imageBase64)
+    const id = job && job.id
+    if (!id) throw new Error('图搜任务提交失败')
+    const started = Date.now()
+    while (Date.now() - started < 45000) {
+      await new Promise((resolve) => setTimeout(resolve, 700))
+      const result = await api.getImageSearchResult(id)
+      if (!result) continue
+      if (result.status === 'error') throw new Error(result.message || '搜图失败')
+      if (result.status !== 'done') continue
+      const hits = await this.buildFriendHits(result.results || [])
+      if (!hits.length) {
+        this.setData({ stage: 'idle', error: this.data.lang === 'en' ? 'No similar on-sale lamps found. Try another photo.' : '没有找到相似的在售灯具，请换一张图片试试' })
+        return []
+      }
+      this.setData({ hits, stage: 'done', error: '' })
+      return hits
+    }
+    throw new Error('图搜超时，请重试')
+  },
+
+  async buildFriendHits(results) {
+    const candidates = results.map((item, index) => {
+      const match = /^SPU(\d+)_/i.exec(String(item.assetId || ''))
+      const mappedId = item.spuId && String(item.spuId).indexOf('spu-') === 0
+        ? String(item.spuId)
+        : (match ? 'spu-f' + String(Number(match[1])).padStart(2, '0') : '')
+      return {
+        key: item.assetId || ('image-' + index),
+        spuId: mappedId,
+        score: item.score,
+        scoreText: Math.round(Number(item.score || 0) * 100) + '%',
+        image: item.mallImage || (item.mainImage && item.mainImage.indexOf('/') === 0 ? FRIEND_IMAGE_BASE + item.mainImage : item.mainImage),
+        title: item.title,
+      }
+    }).filter((item) => item.spuId)
+    const hits = []
+    for (const item of candidates) {
+      if (hits.length >= 8) break
+      let product = null
+      try {
+        product = await api.getProduct(item.spuId)
+      } catch (e) {
+        product = null
+      }
+      if (!product) continue
+      hits.push({
+        key: item.key,
+        spuId: item.spuId,
+        title: product.title || item.title,
+        image: (product.images && product.images[0]) || item.image,
+        score: item.score,
+        scoreText: item.scoreText,
+        reason: this.data.lang === 'en' ? 'AI visual similarity' : 'AI 视觉相似度',
+        external: false,
+        skuCount: (product.skus || []).length,
+      })
+    }
+    return hits
   },
 
   extract(path) {
