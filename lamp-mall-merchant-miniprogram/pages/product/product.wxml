@@ -6,14 +6,14 @@
   </swiper>
 
   <view class="container">
-    <view class="card">
+    <view class="card desc-card" bindtap="openPreview">
       <view class="title-row">
         <view class="title">{{spu.title}}</view>
         <text class="badge badge-{{spu.statusTone}}">{{spu.statusLabel}}</text>
       </view>
       <view class="subtitle">{{spu.subtitle}}</view>
       <view class="meta">{{spu.brand}} · {{spu.space}} · {{spu.style}}</view>
-      <view class="desc">{{spu.description}}</view>
+      <view class="desc-row"><view class="desc">{{spu.description}}</view><text class="desc-arrow">›</text></view>
     </view>
 
     <button class="btn btn-ghost btn-block edit-spu" bindtap="editProduct">新增 SKU / 编辑商品</button>

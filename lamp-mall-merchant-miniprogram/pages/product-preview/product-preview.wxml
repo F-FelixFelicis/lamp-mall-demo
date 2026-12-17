@@ -1,0 +1,67 @@
+<view class="preview-page" wx:if="{{!loading && spu}}">
+  <swiper class="gallery" indicator-dots circular indicator-active-color="#e8a33d">
+    <swiper-item wx:for="{{spu.imageUrls}}" wx:key="*this">
+      <image class="gallery-img" src="{{item}}" mode="aspectFit" />
+    </swiper-item>
+  </swiper>
+
+  <view class="container">
+    <view class="info card">
+      <view class="brand-line">
+        <text class="brand">{{spu.brand || '灯具商城'}}</text>
+        <text class="level">平台审核通过</text>
+      </view>
+      <view class="title">{{spu.title}}</view>
+      <view class="meta-row">
+        <view class="rating"><text class="star">★</text>{{ratingText}}<text class="tiny"> · {{reviewCount}} 条评价</text></view>
+        <view class="meta">{{spu.space}} · {{spu.style}}</view>
+      </view>
+      <view class="price-row">
+        <view class="price-main"><text class="symbol">¥</text>{{skus[skuIndex].minPriceText || '—'}}</view>
+        <view class="stock">库存 {{skus[skuIndex].totalStock || 0}} 件</view>
+      </view>
+    </view>
+
+    <view class="card section-card" wx:if="{{skus.length}}">
+      <view class="card-title">选择规格</view>
+      <view class="sku-list">
+        <view class="sku-chip {{skuIndex === index ? 'on' : ''}}" wx:for="{{skus}}" wx:key="key" data-index="{{index}}" bindtap="pickSku">
+          <text class="sku-label">{{item.sku.label}}</text>
+          <text class="sku-price">¥{{item.minPriceText}} 起</text>
+        </view>
+      </view>
+      <view class="spec-grid" wx:if="{{skus[skuIndex]}}">
+        <view class="spec"><text class="spec-key">功率</text><text class="spec-val">{{skus[skuIndex].sku.spec.power}}</text></view>
+        <view class="spec"><text class="spec-key">色温</text><text class="spec-val">{{skus[skuIndex].sku.spec.colorTemp}}</text></view>
+        <view class="spec"><text class="spec-key">尺寸</text><text class="spec-val">{{skus[skuIndex].sku.spec.size}}</text></view>
+        <view class="spec"><text class="spec-key">材质</text><text class="spec-val">{{skus[skuIndex].sku.spec.material}}</text></view>
+      </view>
+    </view>
+
+    <view class="card section-card">
+      <view class="card-title">关于这盏灯</view>
+      <view class="desc">{{spu.description}}</view>
+      <view class="feature" wx:for="{{spu.features}}" wx:key="*this"><text class="tick">✓</text>{{item}}</view>
+    </view>
+
+    <view class="card section-card">
+      <view class="card-title">买家评价 <text class="card-note">{{reviewCount}} 条</text></view>
+      <view class="review" wx:for="{{reviews}}" wx:key="_id">
+        <view class="review-head">
+          <text class="review-user">{{item.customerName || '顾客'}}</text>
+          <text class="review-stars">{{item.stars}}</text>
+          <text class="review-date">{{item.dateText}}</text>
+        </view>
+        <view class="review-text">{{item.content}}</view>
+        <view class="review-reply" wx:if="{{item.reply}}">商家回复：{{item.reply}}</view>
+        <button class="review-btn" data-id="{{item._id}}" bindtap="replyReview">{{item.reply ? '修改回复' : '回复评价'}}</button>
+      </view>
+      <view class="empty" wx:if="{{reviewCount === 0}}">还没有评价</view>
+    </view>
+
+    <view class="footer-space"></view>
+  </view>
+</view>
+
+<view class="loading" wx:if="{{loading}}">正在读取商品…</view>
+<view class="empty full" wx:if="{{!loading && !spu}}">商品不存在或已下架</view>

@@ -49,6 +49,10 @@ Page({
     wx.navigateTo({ url: '/pages/product-edit/product-edit?id=' + this.data.id })
   },
 
+  openPreview() {
+    wx.navigateTo({ url: '/pages/product-preview/product-preview?id=' + this.data.id })
+  },
+
   addOffer(e) {
     const d = e.currentTarget.dataset
     wx.navigateTo({
