@@ -13,7 +13,7 @@ import type {
   User,
 } from '../types'
 import { friendMerchants, friendOffers, friendSpus, friendUsers } from './friend-seed'
-import { friend2Merchants, friend2Offers, friend2Spus, friend2Users } from './friend2-seed'
+import { friend3Merchants, friend3Offers, friend3Spus, friend3Users } from './friend3-seed'
 import { friendGalleryUpdates } from './friend-gallery-updates'
 import { productCopy } from './product-copy'
 
@@ -889,8 +889,8 @@ spus.forEach((spu) => {
   spu.features = copy.features
 })
 
-merchants.push(...friend2Merchants)
-users.push(...friend2Users)
-spus.push(...friend2Spus)
-offers.push(...friend2Offers)
-friend2Users.forEach((user) => { demoPasswords[user.phone] = '123456' })
+merchants.push(...friend3Merchants)
+users.push(...friend3Users)
+spus.push(...friend3Spus)
+offers.push(...friend3Offers)
+friend3Users.forEach((user) => { demoPasswords[user.phone] = '123456' })

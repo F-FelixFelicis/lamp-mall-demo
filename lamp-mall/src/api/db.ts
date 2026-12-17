@@ -11,7 +11,7 @@ import {
   users as seedUsers,
 } from '../data/seed'
 import { friendMerchants, friendOffers, friendSpus, friendUsers } from '../data/friend-seed'
-import { friend2Merchants, friend2Offers, friend2Spus, friend2Users } from '../data/friend2-seed'
+import { friend3Merchants, friend3Offers, friend3Spus, friend3Users } from '../data/friend3-seed'
 import { friendGalleryUpdates } from '../data/friend-gallery-updates'
 import { productCopy } from '../data/product-copy'
 
@@ -31,7 +31,7 @@ export interface DB {
 const DB_KEY = 'lumina.mall.db.v1'
 export const DB_STORAGE_KEY = DB_KEY
 const LEGACY_SESSION_KEY = 'lumina.mall.session.v1'
-export const DB_VERSION = 12
+export const DB_VERSION = 13
 
 /** 三端各自独立的登录态，互不覆盖 */
 export type SessionScope = 'customer' | 'merchant' | 'admin'
@@ -151,10 +151,28 @@ export const readDB = (): DB => {
         const userIds = new Set(parsed.users.map((u) => u.id))
         const spuIds = new Set(parsed.spus.map((s) => s.id))
         const offerIds = new Set(parsed.offers.map((o) => o.id))
-        parsed.merchants.push(...friend2Merchants.filter((m) => !merchantIds.has(m.id)))
-        parsed.users.push(...friend2Users.filter((u) => !userIds.has(u.id)))
-        parsed.spus.push(...friend2Spus.filter((s) => !spuIds.has(s.id)))
-        parsed.offers.push(...friend2Offers.filter((o) => !offerIds.has(o.id)))
+        parsed.merchants.push(...friend3Merchants.filter((m) => !merchantIds.has(m.id)))
+        parsed.users.push(...friend3Users.filter((u) => !userIds.has(u.id)))
+        parsed.spus.push(...friend3Spus.filter((s) => !spuIds.has(s.id)))
+        parsed.offers.push(...friend3Offers.filter((o) => !offerIds.has(o.id)))
+        parsed.users = dedupeUsers(parsed.users)
+        parsed.version = DB_VERSION
+        localStorage.setItem(DB_KEY, JSON.stringify(parsed))
+        return parsed
+      }
+      if (parsed.version === 12) {
+        parsed.merchants = parsed.merchants.filter((m) => !['m-f4', 'm-f5'].includes(m.id))
+        parsed.users = parsed.users.filter((u) => !['13900000014', '13900000015'].includes(u.phone))
+        parsed.spus = parsed.spus.filter((spu) => !String(spu.id).startsWith('spu-n'))
+        parsed.offers = parsed.offers.filter((o) => !String(o.spuId).startsWith('spu-n'))
+        const merchantIds = new Set(parsed.merchants.map((m) => m.id))
+        const userIds = new Set(parsed.users.map((u) => u.id))
+        const spuIds = new Set(parsed.spus.map((spu) => spu.id))
+        const offerIds = new Set(parsed.offers.map((o) => o.id))
+        parsed.merchants.push(...friend3Merchants.filter((m) => !merchantIds.has(m.id)))
+        parsed.users.push(...friend3Users.filter((u) => !userIds.has(u.id)))
+        parsed.spus.push(...friend3Spus.filter((spu) => !spuIds.has(spu.id)))
+        parsed.offers.push(...friend3Offers.filter((o) => !offerIds.has(o.id)))
         parsed.users = dedupeUsers(parsed.users)
         parsed.version = DB_VERSION
         localStorage.setItem(DB_KEY, JSON.stringify(parsed))
