@@ -72,54 +72,34 @@ Page({
     })
   },
 
-  editName() {
-    wx.showModal({
-      title: '修改商家名称',
-      editable: true,
-      content: this.data.name,
-      placeholderText: '请输入 2–20 个字的名称',
-      success: (res) => {
-        if (!res.confirm) return
-        const name = String(res.content || '').trim()
-        if (name.length < 2 || name.length > 20) {
-          wx.showToast({ title: '名称需要 2–20 个字', icon: 'none' })
-          return
-        }
-        this.setData({ name, initial: firstChar(name) })
-      },
-    })
-  },
-
   async save() {
     if (this.data.saving) return
-    const name = String(this.data.name || '').trim()
-    if (name.length < 2 || name.length > 20) {
-      wx.showToast({ title: '名称需要 2–20 个字', icon: 'none' })
+    const avatar = this.data.avatarFile
+    if (!avatar) {
+      wx.showToast({ title: '请先选择头像', icon: 'none' })
       return
     }
     this.setData({ saving: true })
     try {
-      let avatar = this.data.avatarFile
-      if (avatar && avatar.indexOf('cloud://') !== 0 && !/^https?:\/\//.test(avatar)) {
+      let fileID = avatar
+      if (fileID.indexOf('cloud://') !== 0 && !/^https?:\/\//.test(fileID)) {
         const instance = await cloud.init()
         const uploaded = await Promise.race([
           instance.uploadFile({
             cloudPath: 'merchant-avatars/' + Date.now() + '-' + Math.random().toString(36).slice(2, 8) + '.jpg',
-            filePath: avatar,
+            filePath: fileID,
           }),
           new Promise((_, reject) => setTimeout(() => reject(new Error('头像上传超时，请重试')), 30000)),
         ])
-        avatar = uploaded.fileID
+        fileID = uploaded.fileID
       }
-      const result = await api.updateProfile({ name, avatar: avatar || '' })
-      const avatarUrl = await this.resolveAvatar(result.avatar || avatar || '')
+      const result = await api.updateProfile({ avatar: fileID || '' })
+      const avatarUrl = await this.resolveAvatar(result.avatar || fileID || '')
       cloud.updateMerchantCache({
-        merchantName: name,
-        profileName: name,
-        avatar: result.avatar || avatar || '',
+        avatar: result.avatar || fileID || '',
         avatarUrl,
       })
-      wx.showToast({ title: '资料已保存', icon: 'success' })
+      wx.showToast({ title: '头像已保存', icon: 'success' })
       setTimeout(() => wx.navigateBack(), 600)
     } catch (e) {
       wx.showToast({ title: e.message || '保存失败', icon: 'none' })
