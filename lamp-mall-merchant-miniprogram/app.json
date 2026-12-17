@@ -16,6 +16,7 @@
     "pages/order-detail/order-detail",
     "pages/qualification/qualification",
     "pages/me/me",
+    "pages/profile-edit/profile-edit",
     "pages/product-edit/product-edit",
     "pages/offer-edit/offer-edit",
     "pages/qualification-edit/qualification-edit"

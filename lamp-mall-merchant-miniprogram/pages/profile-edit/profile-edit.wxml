@@ -1,0 +1,21 @@
+<view class="profile-edit-page">
+  <view class="avatar-section">
+    <view class="avatar-big" bindtap="chooseAvatar">
+      <image class="avatar-img" wx:if="{{avatarUrl}}" src="{{avatarUrl}}" mode="aspectFill" />
+      <text wx:else>{{initial}}</text>
+    </view>
+    <view class="avatar-hint">点击更换头像</view>
+  </view>
+
+  <view class="card name-card" bindtap="editName">
+    <view class="card-label">商家名称</view>
+    <view class="name-row">
+      <text class="name-value">{{name || '未设置'}}</text>
+      <text class="name-arrow">›</text>
+    </view>
+    <view class="name-hint">点击修改名称</view>
+  </view>
+
+  <button class="btn save-btn" loading="{{saving}}" bindtap="save">保存</button>
+  <view class="tip">头像和名称只影响商家工作台显示</view>
+</view>

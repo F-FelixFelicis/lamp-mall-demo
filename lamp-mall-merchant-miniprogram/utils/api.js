@@ -37,6 +37,10 @@ async function qualification() {
   return cloud.call('merchantQualification')
 }
 
+async function updateProfile(payload) {
+  return cloud.call('merchantUpdateProfile', payload)
+}
+
 async function search(query) {
   return cloud.call('search', query || {})
 }
@@ -129,6 +133,7 @@ module.exports = {
   currentMerchant,
   dashboard,
   qualification,
+  updateProfile,
   search,
   categories,
   getSettings,

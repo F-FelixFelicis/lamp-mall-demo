@@ -9,31 +9,62 @@ Page({
 
   onShow() {
     const cached = api.currentMerchant()
+    if (!cached) {
+      this.setData({ merchant: null, needLogin: true })
+      return
+    }
+    const name = cached.profileName || cached.merchantName || '店'
     this.setData({
-      merchant: cached ? Object.assign({}, cached, { avatar: (cached.merchantName || '店').charAt(0) }) : null,
-      needLogin: !cached,
+      merchant: Object.assign({}, cached, { avatarText: name.charAt(0), avatarUrl: cached.avatarUrl || '' }),
+      needLogin: false,
     })
-    if (!cached) return
     api
       .qualification()
-      .then((fresh) => {
+      .then(async (fresh) => {
+        const displayName = fresh.profileName || fresh.shopName || fresh.brand || name
+        const cachedAvatar = cached.avatar && (cached.avatar.indexOf('cloud://') === 0 || /^https?:\/\//.test(cached.avatar)) ? cached.avatar : ''
+        const avatar = fresh.avatar || cachedAvatar
+        const avatarUrl = await this.resolveAvatar(avatar)
         const merchant = Object.assign({}, cached, {
-          merchantName: fresh.shopName || fresh.brand || cached.merchantName,
+          merchantName: displayName,
+          profileName: fresh.profileName || '',
           brand: fresh.brand || cached.brand,
           contactName: fresh.legalPerson || fresh.contactName || cached.contactName,
           status: fresh.status || cached.status,
+          avatar,
+          avatarUrl,
+          avatarText: displayName.charAt(0),
         })
         cloud.updateMerchantCache({
           merchantName: merchant.merchantName,
+          profileName: merchant.profileName,
           brand: merchant.brand,
           contactName: merchant.contactName,
           status: merchant.status,
+          avatar: merchant.avatar,
+          avatarUrl: merchant.avatarUrl,
         })
-        this.setData({
-          merchant: Object.assign({}, merchant, { avatar: (merchant.merchantName || '店').charAt(0) }),
-        })
+        this.setData({ merchant })
       })
       .catch(() => {})
+  },
+
+  async resolveAvatar(src) {
+    if (!src) return ''
+    if (/^https?:\/\//.test(src)) return src
+    if (String(src).indexOf('cloud://') !== 0) return ''
+    try {
+      const instance = await cloud.init()
+      const res = await instance.getTempFileURL({ fileList: [src] })
+      const first = res.fileList && res.fileList[0]
+      return (first && first.tempFileURL) || ''
+    } catch (e) {
+      return ''
+    }
+  },
+
+  goProfile() {
+    wx.navigateTo({ url: '/pages/profile-edit/profile-edit' })
   },
 
   goLogin() {

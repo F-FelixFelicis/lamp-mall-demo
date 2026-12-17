@@ -1,6 +1,6 @@
 <view class="me-page">
-  <view class="profile" wx:if="{{merchant}}">
-    <view class="avatar">{{merchant.avatar}}</view>
+  <view class="profile" wx:if="{{merchant}}" bindtap="goProfile">
+    <view class="avatar"><image class="avatar-img" wx:if="{{merchant.avatarUrl}}" src="{{merchant.avatarUrl}}" mode="aspectFill" /><text wx:else>{{merchant.avatarText}}</text></view>
     <view class="profile-main">
       <view class="name">{{merchant.merchantName}}</view>
       <view class="sub">商家工作台 · {{merchant.contactName}}</view>

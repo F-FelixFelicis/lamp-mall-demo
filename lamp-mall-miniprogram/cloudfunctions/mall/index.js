@@ -1428,7 +1428,9 @@ async function handle(action, payload, openid, customerPhone, token) {
       return {
         token: newToken,
         merchantId: merchant.id,
-        merchantName: merchant.brand,
+        merchantName: merchant.profileName || merchant.brand,
+        profileName: merchant.profileName || '',
+        avatar: merchant.avatar || '',
         contactName: merchant.contactName,
         status: merchant.status,
       }
@@ -1471,6 +1473,23 @@ async function handle(action, payload, openid, customerPhone, token) {
           .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
           .slice(0, 4)
           .map(decorateOrder),
+      }
+    }
+    case 'merchantUpdateProfile': {
+      const merchant = await requireMerchant(token, true)
+      const name = String(payload.name || '').trim()
+      const avatar = String(payload.avatar || '').trim()
+      if (name && (name.length < 2 || name.length > 20)) throw new Error('商家名称需要 2–20 个字')
+      if (avatar && avatar.indexOf('cloud://') !== 0) throw new Error('头像地址不正确')
+      const data = { updatedAt: nowIso() }
+      if (name) data.profileName = name
+      if (avatar) data.avatar = avatar
+      if (!name && !avatar) throw new Error('没有需要保存的修改')
+      await db.collection('merchants').doc(merchant.id).update({ data })
+      return {
+        id: merchant.id,
+        profileName: name || merchant.profileName || '',
+        avatar: avatar || merchant.avatar || '',
       }
     }
     case 'merchantQualification': {
